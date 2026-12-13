@@ -34,9 +34,9 @@ Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 - В этом репозитории нет исходников приложения.
 - Workflow публикации настроен для домена `audio.goldlexx.ru`.
-- Исходный код AUDIO развивается в основном monorepo.
-- [PR AUDIO A7](https://github.com/goldlexx/goldlexx-tools/pull/30) открыт и ещё не влит в `main`.
-- Наличие deployment workflow не означает, что последняя ветка A7 уже принята или опубликована.
+- Production AUDIO опубликован из проверенного commit `5ff08751e4023b109fd5974e740e43120e56f0b1` ветки `audio/a7`.
+- Специализированные проверки A1–A7 (unit, production build и browser) для опубликованного SHA прошли успешно.
+- [PR AUDIO A7](https://github.com/goldlexx/goldlexx-tools/pull/30) остаётся открытым и не влит в `main`; публикация выполнена отдельно по точному SHA и не меняет историю monorepo.
 
 ## Важные ограничения
 
