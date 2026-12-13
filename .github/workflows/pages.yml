@@ -11,7 +11,7 @@ on:
         description: Full accepted commit SHA from goldlexx/goldlexx-tools
         required: false
         type: string
-        default: 10b02e55f0372a0c9126f72ea2ed179589aa6e98
+        default: ba9c9d02cee69d0c98db192b3778f5912c8f2c4a
 
 permissions: {}
 
@@ -27,7 +27,7 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ github.event.inputs.source_sha || '10b02e55f0372a0c9126f72ea2ed179589aa6e98' }}
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || 'ba9c9d02cee69d0c98db192b3778f5912c8f2c4a' }}
       IMAGE_TOOLS_DIRECTION: audio
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://audio.goldlexx.ru
