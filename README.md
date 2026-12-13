@@ -5,9 +5,9 @@
 **Репозиторий конфигурации GitHub Actions для сборки и публикации AUDIO из единой кодовой базы Goldlexx Tools.**
 
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-Deployment-2088FF?logo=githubactions&logoColor=white)
-![Source](https://img.shields.io/badge/Monorepo-goldlexx%2Fimage--tools-181717?logo=github)
+![Source](https://img.shields.io/badge/Monorepo-goldlexx%2Fgoldlexx--tools-181717?logo=github)
 
-[AUDIO](https://audio.goldlexx.ru/) · [Портал Goldlexx Tools](https://tools.goldlexx.ru/) · [Основной исходный код](https://github.com/goldlexx/image-tools)
+[AUDIO](https://audio.goldlexx.ru/) · [Портал Goldlexx Tools](https://tools.goldlexx.ru/) · [Основной исходный код](https://github.com/goldlexx/goldlexx-tools)
 
 </div>
 
@@ -15,7 +15,7 @@
 
 Этот репозиторий — **deployment-репозиторий**, а не самостоятельная кодовая база аудиоприложения. Здесь хранится workflow GitHub Actions, который получает конкретный commit SHA основного monorepo, собирает направление AUDIO и публикует статический артефакт на домене [audio.goldlexx.ru](https://audio.goldlexx.ru/).
 
-Исходный код, общая инфраструктура, интерфейс и тесты AUDIO находятся в [основном репозитории Goldlexx Tools](https://github.com/goldlexx/image-tools), в ветках `audio/*`.
+Исходный код, общая инфраструктура, интерфейс и тесты AUDIO находятся в [основном репозитории Goldlexx Tools](https://github.com/goldlexx/goldlexx-tools), в ветках `audio/*`.
 
 ## Как работает публикация
 
@@ -35,7 +35,7 @@ Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 - В этом репозитории нет исходников приложения.
 - Workflow публикации настроен для домена `audio.goldlexx.ru`.
 - Исходный код AUDIO развивается в основном monorepo.
-- [PR AUDIO A7](https://github.com/goldlexx/image-tools/pull/30) открыт и ещё не влит в `main`.
+- [PR AUDIO A7](https://github.com/goldlexx/goldlexx-tools/pull/30) открыт и ещё не влит в `main`.
 - Наличие deployment workflow не означает, что последняя ветка A7 уже принята или опубликована.
 
 ## Важные ограничения
@@ -48,8 +48,8 @@ Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 ## Связанные материалы
 
-- [Основной исходный код](https://github.com/goldlexx/image-tools).
-- [Ветка AUDIO A7](https://github.com/goldlexx/image-tools/tree/audio/a7).
-- [PR AUDIO A7](https://github.com/goldlexx/image-tools/pull/30).
-- [Архитектура репозиториев и направлений](https://github.com/goldlexx/image-tools/blob/main/REPOSITORY_STRUCTURE.md).
+- [Основной исходный код](https://github.com/goldlexx/goldlexx-tools).
+- [Ветка AUDIO A7](https://github.com/goldlexx/goldlexx-tools/tree/audio/a7).
+- [PR AUDIO A7](https://github.com/goldlexx/goldlexx-tools/pull/30).
+- [Архитектура репозиториев и направлений](https://github.com/goldlexx/goldlexx-tools/blob/main/REPOSITORY_STRUCTURE.md).
 
