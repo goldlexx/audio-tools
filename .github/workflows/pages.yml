@@ -1,0 +1,111 @@
+name: Deploy GOLDLEXX AUDIO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full accepted commit SHA from goldlexx/image-tools
+        required: false
+        type: string
+        default: 14223f347a2937423e376ff56bf32f8867688902
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    env:
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || '14223f347a2937423e376ff56bf32f8867688902' }}
+      IMAGE_TOOLS_DIRECTION: audio
+      IMAGE_TOOLS_BASE: /
+      SITE_ORIGIN: https://audio.goldlexx.ru
+      AUDIO_PRODUCTION: 'true'
+      IMAGE_TOOLS_READY_DIRECTIONS: photo,documents,audio
+    steps:
+      - name: Validate source SHA
+        shell: bash
+        run: |
+          if [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::source_sha must be a full lowercase Git SHA."
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Check Pages origin and base
+        shell: bash
+        env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          if [[ "$PAGES_ORIGIN" != "$SITE_ORIGIN" || ( -n "$PAGES_BASE_PATH" && "$PAGES_BASE_PATH" != / ) ]]; then
+            echo "::error::Configured Pages origin/base does not match AUDIO production domain."
+            echo "Expected: $SITE_ORIGIN"
+            echo "Received: $PAGES_ORIGIN$PAGES_BASE_PATH"
+            exit 1
+          fi
+
+      - name: Checkout accepted AUDIO source
+        uses: actions/checkout@v6
+        with:
+          repository: goldlexx/image-tools
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+
+      - name: Verify exact source
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build production AUDIO
+        run: npm run build
+
+      - name: Verify production SEO and offline artifact
+        run: node qa/audio/a7-build.mjs
+
+      - name: Record release provenance
+        shell: bash
+        run: |
+          printf '{"direction":"audio","source_sha":"%s","site_origin":"%s"}\n' "$SOURCE_SHA" "$SITE_ORIGIN" > dist-audio/build-info.json
+          bytes=$(find dist-audio -type f -printf '%s\n' | awk '{sum += $1} END {printf "%.0f", sum}')
+          printf 'Source SHA: `%s`\n\nArtifact: `dist-audio` (%s bytes uncompressed)\n' "$SOURCE_SHA" "$bytes" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist-audio
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy AUDIO
+        id: deployment
+        uses: actions/deploy-pages@v4
