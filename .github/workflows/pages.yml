@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Full accepted commit SHA from goldlexx/image-tools
+        description: Full accepted commit SHA from goldlexx/goldlexx-tools
         required: false
         type: string
         default: 14223f347a2937423e376ff56bf32f8867688902
@@ -70,7 +70,7 @@ jobs:
       - name: Checkout accepted AUDIO source
         uses: actions/checkout@v6
         with:
-          repository: goldlexx/image-tools
+          repository: goldlexx/goldlexx-tools
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
 
