@@ -52,11 +52,19 @@ jobs:
           PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
-          if [[ "$PAGES_ORIGIN" != "$SITE_ORIGIN" || ( -n "$PAGES_BASE_PATH" && "$PAGES_BASE_PATH" != / ) ]]; then
-            echo "::error::Configured Pages origin/base does not match AUDIO production domain."
-            echo "Expected: $SITE_ORIGIN"
-            echo "Received: $PAGES_ORIGIN$PAGES_BASE_PATH"
+          if [[ "$PAGES_ORIGIN" != "https://audio.goldlexx.ru" && "$PAGES_ORIGIN" != "http://audio.goldlexx.ru" ]]; then
+            echo "::error::Configured Pages hostname does not match AUDIO production domain."
+            echo "Expected host: audio.goldlexx.ru"
+            echo "Received origin: $PAGES_ORIGIN"
             exit 1
+          fi
+          if [[ -n "$PAGES_BASE_PATH" && "$PAGES_BASE_PATH" != / ]]; then
+            echo "::error::AUDIO must be published at the domain root."
+            echo "Unexpected base path: $PAGES_BASE_PATH"
+            exit 1
+          fi
+          if [[ "$PAGES_ORIGIN" == "http://audio.goldlexx.ru" ]]; then
+            echo "::notice::GitHub Pages has not finished HTTPS certificate provisioning. Continuing with the production deployment; canonical URLs remain HTTPS."
           fi
 
       - name: Checkout accepted AUDIO source
