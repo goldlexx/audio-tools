@@ -196,7 +196,7 @@ jobs:
           fi
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 30 \
             "https://audio.goldlexx.ru$css_path" --output "$root/audio.css"
-          if ! grep -Eq '\\.audio-file-picker:{1,2}after' "$root/audio.css"; then
+          if ! grep -Fq '.audio-file-picker::after' "$root/audio.css" && ! grep -Fq '.audio-file-picker:after' "$root/audio.css"; then
             echo "::error::The compiled AUDIO upload button pseudo-element is missing."
             exit 1
           fi
