@@ -27,6 +27,8 @@
 6. Production-сборка AUDIO.
 7. Проверка SEO и офлайн-артефакта.
 8. Публикация через GitHub Pages.
+9. Перед сборкой обязательны успешные CI и Fast feedback на точном исходном SHA.
+10. После публикации проверяются RU/EN, основные маршруты, CSS загрузчика, Service Worker и точный SHA в build-info.
 
 Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
@@ -34,9 +36,9 @@ Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 - В этом репозитории нет исходников приложения.
 - Workflow публикации настроен для домена `audio.goldlexx.ru`.
-- Production AUDIO публикуется из проверенного commit `5e6eae16b0e56271dafe1e0c2d4d05d2204d03b2` ветки `main` основного monorepo.
+- Production AUDIO публикуется из проверенного commit `1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154` ветки `main` основного monorepo.
 - В релизе доступны все 16 аудиоинструментов на русском и английском языках.
-- Проверки A1–A7 (unit, production build и browser) прошли успешно; каталог A22 дополнительно проверен в Chromium, Firefox и WebKit.
+- Проверки A1–A7 (unit, production build и browser) прошли успешно; A22 проверяет 34 RU/EN маршрута, 4 ширины, темы, WCAG и единую доступную кнопку загрузки в Chromium.
 - Публикация привязана к точному SHA исходного monorepo; этот репозиторий хранит только конфигурацию deployment.
 
 ## Состав опубликованной версии
@@ -72,7 +74,7 @@ Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 ## Связанные материалы
 
 - [Основной исходный код](https://github.com/goldlexx/goldlexx-tools).
-- [Опубликованный исходный commit](https://github.com/goldlexx/goldlexx-tools/commit/5e6eae16b0e56271dafe1e0c2d4d05d2204d03b2).
+- [Опубликованный исходный commit](https://github.com/goldlexx/goldlexx-tools/commit/1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154).
 - [PR A22.2: каталог AUDIO и CI](https://github.com/goldlexx/goldlexx-tools/pull/37).
 - [Архитектура репозиториев и направлений](https://github.com/goldlexx/goldlexx-tools/blob/main/REPOSITORY_STRUCTURE.md).
 

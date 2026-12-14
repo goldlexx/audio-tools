@@ -11,7 +11,7 @@ on:
         description: Full accepted commit SHA from goldlexx/goldlexx-tools
         required: false
         type: string
-        default: 5e6eae16b0e56271dafe1e0c2d4d05d2204d03b2
+        default: 1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154
 
 permissions: {}
 
@@ -27,7 +27,7 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ github.event.inputs.source_sha || '5e6eae16b0e56271dafe1e0c2d4d05d2204d03b2' }}
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || '1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154' }}
       IMAGE_TOOLS_DIRECTION: audio
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://audio.goldlexx.ru
@@ -41,6 +41,22 @@ jobs:
             echo "::error::source_sha must be a full lowercase Git SHA."
             exit 1
           fi
+
+      - name: Require successful source CI and fast feedback
+        shell: bash
+        run: |
+          set -euo pipefail
+          for workflow in ci.yml fast-feedback.yml; do
+            response="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 \
+              -H 'Accept: application/vnd.github+json' \
+              "https://api.github.com/repos/goldlexx/goldlexx-tools/actions/workflows/$workflow/runs?branch=main&event=push&head_sha=$SOURCE_SHA&per_page=10")"
+            state="$(jq -r --arg sha "$SOURCE_SHA" '[.workflow_runs[] | select(.head_sha == $sha and .event == "push")][0] | .conclusion // .status // "missing"' <<< "$response")"
+            if [[ "$state" != "success" ]]; then
+              echo "::error::$workflow for $SOURCE_SHA must pass before AUDIO deploy (state: $state)."
+              exit 1
+            fi
+            echo "Verified $workflow for $SOURCE_SHA."
+          done
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -126,3 +142,63 @@ jobs:
       - name: Deploy AUDIO
         id: deployment
         uses: actions/deploy-pages@v4
+  
+  verify-production:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || '1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154' }}
+    steps:
+      - name: Verify deployed AUDIO release and upload UI assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/audio-production"
+          mkdir -p "$root"
+          fetch() {
+            local path="$1"
+            local file="$2"
+            curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 30 \
+              "https://audio.goldlexx.ru$path" --output "$root/$file"
+            echo "PASS $path"
+          }
+
+          fetch /build-info.json build-info.json
+          grep -Fq "\"source_sha\":\"$SOURCE_SHA\"" "$root/build-info.json"
+
+          fetch / index-ru.html
+          grep -Fq '<html lang="ru"' "$root/index-ru.html"
+          grep -Fq 'rel="canonical" href="https://audio.goldlexx.ru/"' "$root/index-ru.html"
+
+          fetch /en/ index-en.html
+          grep -Fq '<html lang="en"' "$root/index-en.html"
+          grep -Fq 'rel="canonical" href="https://audio.goldlexx.ru/en/"' "$root/index-en.html"
+
+          fetch /convert/ convert-ru.html
+          grep -Fq 'rel="canonical" href="https://audio.goldlexx.ru/convert/"' "$root/convert-ru.html"
+          grep -Fq 'class="audio-file-picker"' "$root/convert-ru.html"
+
+          fetch /en/convert/ convert-en.html
+          grep -Fq 'rel="canonical" href="https://audio.goldlexx.ru/en/convert/"' "$root/convert-en.html"
+          grep -Fq 'class="audio-file-picker"' "$root/convert-en.html"
+
+          fetch /extract/ extract-ru.html
+          grep -Fq 'audio-file-picker' "$root/extract-ru.html"
+
+          fetch /merge/ merge-ru.html
+          grep -Fq 'for="audio-files"' "$root/merge-ru.html"
+
+          css_path="$(grep -oE 'href="[^"]+\.css"' "$root/index-ru.html" | head -n1 | cut -d'"' -f2)"
+          if [[ -z "$css_path" ]]; then
+            echo "::error::Could not find the production stylesheet in AUDIO HTML."
+            exit 1
+          fi
+          curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 30 \
+            "https://audio.goldlexx.ru$css_path" --output "$root/audio.css"
+          grep -Fq '.audio-file-picker::after' "$root/audio.css"
+          grep -Fq 'clip-path:inset(50%)' "$root/audio.css"
+          grep -Fq 'Выбрать файл' "$root/audio.css"
+
+          fetch /sw.js sw.js
+          echo "AUDIO production verification passed for source $SOURCE_SHA."
