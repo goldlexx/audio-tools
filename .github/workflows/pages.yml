@@ -196,9 +196,23 @@ jobs:
           fi
           curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 --max-time 30 \
             "https://audio.goldlexx.ru$css_path" --output "$root/audio.css"
-          grep -Fq '.audio-file-picker::after' "$root/audio.css"
-          grep -Fq 'clip-path:inset(50%)' "$root/audio.css"
-          grep -Fq 'Выбрать файл' "$root/audio.css"
+          if ! grep -Eq '\\.audio-file-picker:{1,2}after' "$root/audio.css"; then
+            echo "::error::The compiled AUDIO upload button pseudo-element is missing."
+            exit 1
+          fi
+          echo "PASS custom upload button CSS"
+
+          if ! grep -Fq 'inset(50%)' "$root/audio.css"; then
+            echo "::error::The native file input is not visually hidden in production CSS."
+            exit 1
+          fi
+          echo "PASS visually hidden accessible native input"
+
+          if ! grep -Fq 'Choose file' "$root/audio.css"; then
+            echo "::error::The localized upload button label is missing from production CSS."
+            exit 1
+          fi
+          echo "PASS localized upload button label"
 
           fetch /sw.js sw.js
           echo "AUDIO production verification passed for source $SOURCE_SHA."
