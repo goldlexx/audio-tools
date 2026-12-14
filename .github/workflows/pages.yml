@@ -11,7 +11,7 @@ on:
         description: Full accepted commit SHA from goldlexx/goldlexx-tools
         required: false
         type: string
-        default: 02c7c39513f988f5346fdf221654d2c88ae4f974
+        default: 94c59352158be393c05b5f94cfcb7de12c9dd6be
 
 permissions: {}
 
@@ -27,7 +27,7 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ github.event.inputs.source_sha || '02c7c39513f988f5346fdf221654d2c88ae4f974' }}
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || '94c59352158be393c05b5f94cfcb7de12c9dd6be' }}
       IMAGE_TOOLS_DIRECTION: audio
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://audio.goldlexx.ru
@@ -91,6 +91,15 @@ jobs:
 
       - name: Verify production SEO and offline artifact
         run: node qa/audio/a7-build.mjs
+
+      - name: Prepare corresponding AAC source archive
+        shell: bash
+        run: |
+          if [[ -d node_modules/@mediabunny/aac-encoder ]]; then
+            test -f scripts/audio-aac-sources.sh
+            bash scripts/audio-aac-sources.sh
+            (cd dist-audio && sha256sum -c AAC-ENCODER-SOURCES.sha256)
+          fi
 
       - name: Record release provenance
         shell: bash
