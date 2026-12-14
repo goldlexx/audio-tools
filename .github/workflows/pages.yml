@@ -11,7 +11,7 @@ on:
         description: Full accepted commit SHA from goldlexx/goldlexx-tools
         required: false
         type: string
-        default: 1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154
+        default: dfb9e294feeb62671104a49a0bb051fc4186b151
 
 permissions: {}
 
@@ -27,7 +27,7 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ github.event.inputs.source_sha || '1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154' }}
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || 'dfb9e294feeb62671104a49a0bb051fc4186b151' }}
       IMAGE_TOOLS_DIRECTION: audio
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://audio.goldlexx.ru
@@ -148,7 +148,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      SOURCE_SHA: ${{ github.event.inputs.source_sha || '1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154' }}
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || 'dfb9e294feeb62671104a49a0bb051fc4186b151' }}
     steps:
       - name: Verify deployed AUDIO release and upload UI assets
         shell: bash

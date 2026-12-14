@@ -15,7 +15,7 @@
 
 Этот репозиторий — **deployment-репозиторий**, а не самостоятельная кодовая база аудиоприложения. Здесь хранится workflow GitHub Actions, который получает конкретный commit SHA основного monorepo, собирает направление AUDIO и публикует статический артефакт на домене [audio.goldlexx.ru](https://audio.goldlexx.ru/).
 
-Исходный код, общая инфраструктура, интерфейс и тесты AUDIO находятся в [основном репозитории Goldlexx Tools](https://github.com/goldlexx/goldlexx-tools), в ветках `audio/*`.
+Исходный код, общая инфраструктура, интерфейс и тесты AUDIO находятся в [основном репозитории Goldlexx Tools](https://github.com/goldlexx/goldlexx-tools), в ветке `main`.
 
 ## Как работает публикация
 
@@ -36,9 +36,9 @@ Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 - В этом репозитории нет исходников приложения.
 - Workflow публикации настроен для домена `audio.goldlexx.ru`.
-- Production AUDIO публикуется из проверенного commit `1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154` ветки `main` основного monorepo.
+- Production AUDIO публикуется из проверенного commit `dfb9e294feeb62671104a49a0bb051fc4186b151` ветки `main` основного monorepo.
 - В релизе доступны все 16 аудиоинструментов на русском и английском языках.
-- Проверки A1–A7 (unit, production build и browser) прошли успешно; A22 проверяет 34 RU/EN маршрута, 4 ширины, темы, WCAG и единую доступную кнопку загрузки в Chromium.
+- A23 проверяет каталог и 16 инструментов на 34 RU/EN маршрутах, шести ширинах и в обеих темах. A22 проверяет загрузчик в Chromium, Firefox и WebKit.
 - Публикация привязана к точному SHA исходного monorepo; этот репозиторий хранит только конфигурацию deployment.
 
 ## Состав опубликованной версии
@@ -74,7 +74,7 @@ Workflow: [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 ## Связанные материалы
 
 - [Основной исходный код](https://github.com/goldlexx/goldlexx-tools).
-- [Опубликованный исходный commit](https://github.com/goldlexx/goldlexx-tools/commit/1dc8dc68755d1ed5759ddeaae30b4bd0d2da9154).
-- [PR A22.2: каталог AUDIO и CI](https://github.com/goldlexx/goldlexx-tools/pull/37).
+- [Опубликованный исходный commit](https://github.com/goldlexx/goldlexx-tools/commit/dfb9e294feeb62671104a49a0bb051fc4186b151).
+- [PR A23: финальная приёмка AUDIO](https://github.com/goldlexx/goldlexx-tools/pull/39).
 - [Архитектура репозиториев и направлений](https://github.com/goldlexx/goldlexx-tools/blob/main/REPOSITORY_STRUCTURE.md).
 
