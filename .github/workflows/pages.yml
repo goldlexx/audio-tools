@@ -11,7 +11,7 @@ on:
         description: Full accepted commit SHA from goldlexx/goldlexx-tools
         required: false
         type: string
-        default: dfb9e294feeb62671104a49a0bb051fc4186b151
+        default: 378970f398f352ae8b52c30802e5bb271041d805
 
 permissions: {}
 
@@ -27,7 +27,7 @@ jobs:
       contents: read
       pages: read
     env:
-      SOURCE_SHA: ${{ github.event.inputs.source_sha || 'dfb9e294feeb62671104a49a0bb051fc4186b151' }}
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || '378970f398f352ae8b52c30802e5bb271041d805' }}
       IMAGE_TOOLS_DIRECTION: audio
       IMAGE_TOOLS_BASE: /
       SITE_ORIGIN: https://audio.goldlexx.ru
@@ -59,7 +59,7 @@ jobs:
           done
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
         id: pages
 
       - name: Check Pages origin and base
@@ -125,7 +125,7 @@ jobs:
           printf 'Source SHA: `%s`\n\nArtifact: `dist-audio` (%s bytes uncompressed)\n' "$SOURCE_SHA" "$bytes" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist-audio
 
@@ -141,14 +141,14 @@ jobs:
     steps:
       - name: Deploy AUDIO
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
   
   verify-production:
     needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      SOURCE_SHA: ${{ github.event.inputs.source_sha || 'dfb9e294feeb62671104a49a0bb051fc4186b151' }}
+      SOURCE_SHA: ${{ github.event.inputs.source_sha || '378970f398f352ae8b52c30802e5bb271041d805' }}
     steps:
       - name: Verify deployed AUDIO release and upload UI assets
         shell: bash
